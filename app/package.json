@@ -1,1 +1,39 @@
-{"author":"DreamsAppDev <https://dreamsappdev.com>","build":{"appId":"com.dreamsappdev.phonemirror","copyright":"Developed by DreamsAppDev - dreamsappdev.com","files":["src/**/*","package.json"],"mac":{"category":"public.app-category.utilities","icon":"build/icon.png","identity":null,"target":"zip"},"productName":"PhoneMirror Pro","win":{"icon":"build/icon.png","target":"portable"}},"dependencies":{"qrcode":"^1.5.4"},"description":"Mirror and control your Android phone on Windows and Mac over WiFi. Developed by DreamsAppDev.","devDependencies":{"electron":"^33.2.0","electron-builder":"^24.13.3"},"license":"MIT","main":"src/main.js","name":"phonemirror-pro","scripts":{"dist:mac":"electron-builder --mac zip","dist:win":"electron-builder --win portable","start":"electron ."},"version":"1.0.0"}
+{
+  "author": "DreamsAppDev <https://dreamsappdev.com>",
+  "build": {
+    "appId": "com.dreamsappdev.phonemirror",
+    "copyright": "Developed by DreamsAppDev - dreamsappdev.com",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png",
+      "identity": null,
+      "target": "zip"
+    },
+    "productName": "PhoneMirror Pro",
+    "win": {
+      "icon": "build/icon.png",
+      "target": "portable"
+    }
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "description": "Mirror and control your Android phone on Windows and Mac over WiFi. Developed by DreamsAppDev.",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^24.13.3"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "phonemirror-pro",
+  "scripts": {
+    "dist:mac": "electron-builder --mac zip --universal",
+    "dist:win": "electron-builder --win portable",
+    "start": "electron ."
+  },
+  "version": "1.0.0"
+}
