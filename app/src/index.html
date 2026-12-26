@@ -6,6 +6,28 @@
 <style>
   * { box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   body { margin: 0; padding: 18px; background: #0f172a; color: #e2e8f0; }
+  body.light { background: #f1f5f9; color: #0f172a; }
+  body.light .sub, body.light .dev { color: #475569; }
+  body.light .label { color: #1e293b; }
+  body.light button { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+  body.light button:hover { background: #e0f2fe; border-color: #0284c7; }
+  body.light button.primary { background: #0369a1; color: #fff; }
+  body.light button.stop { color: #dc2626; }
+  body.light select, body.light input { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+  body.light #status { background: #e0e7ff; border-color: #c7d2fe; color: #3730a3; }
+  body.light .hint { color: #64748b; }
+  body.light .card { background: #ffffff; border-color: #e2e8f0; }
+  body.light .card p, body.light .field label { color: #475569; }
+  body.light .bar { background: #e2e8f0; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; }
+  .topbtns { display: flex; gap: 8px; }
+  .topbtns button { padding: 7px 12px; font-size: 12px; }
+  .guide-card { width: 560px; max-width: 94vw; max-height: 88vh; overflow-y: auto; text-align: left; }
+  .guide-card h3 { font-size: 14px; margin: 16px 0 6px; color: #38bdf8; }
+  body.light .guide-card h3 { color: #0369a1; }
+  .guide-card p, .guide-card li { font-size: 13px; line-height: 1.55; color: #cbd5e1; }
+  body.light .guide-card p, body.light .guide-card li { color: #334155; }
+  .guide-card ul { margin: 4px 0; padding-left: 18px; }
   h1 { font-size: 19px; margin: 0 0 2px; }
   .sub { color: #94a3b8; font-size: 12px; margin-bottom: 14px; }
   .label { font-weight: 700; font-size: 13px; margin: 14px 0 7px; color: #cbd5e1; }
@@ -38,8 +60,16 @@
 </style>
 </head>
 <body>
-  <h1>PhoneMirror Pro</h1>
-  <div class="sub">Android phone ko computer par mirror aur control karein, WiFi se.</div>
+  <div class="topbar">
+    <div>
+      <h1>PhoneMirror Pro</h1>
+      <div class="sub">Mirror and control your Android phone on this computer, over WiFi or USB.</div>
+    </div>
+    <div class="topbtns">
+      <button id="guideBtn">Guide</button>
+      <button id="themeBtn">Light Mode</button>
+    </div>
+  </div>
 
   <div class="label">Phone:</div>
   <div class="row">
@@ -48,7 +78,7 @@
   </div>
   <div class="row" style="margin-top:8px">
     <button id="qrBtn" class="primary">Pair QR Code</button>
-    <button id="pairBtn">Pair Code Se</button>
+    <button id="pairBtn">Pair with Code</button>
     <button id="connectBtn">Connect IP:port</button>
   </div>
 
@@ -68,32 +98,79 @@
   <div class="row" style="margin-top:8px">
     <button data-action="shortsMic">Shorts + Mic</button>
     <button data-action="tutorial">Tutorial + Mic</button>
-    <button data-action="recordOnly">Sirf Record</button>
+    <button data-action="recordOnly">Record Only</button>
   </div>
 
-  <div class="label">Aur:</div>
+  <div class="label">More:</div>
   <div class="row">
     <button id="shotBtn">Screenshot</button>
     <button data-action="camera">Phone Camera</button>
     <button id="stopBtn" class="stop">STOP</button>
   </div>
   <div class="row" style="margin-top:8px">
-    <button id="recBtn">Recordings Kholain</button>
-    <button id="shotsBtn">Screenshots Kholain</button>
+    <button id="recBtn">Open Recordings</button>
+    <button id="shotsBtn">Open Screenshots</button>
   </div>
 
-  <div id="status">Phone select karein, phir option dabayein. Mirror chalte hue bhi option badal sakte hain.</div>
-  <div class="hint">USB cable se bhi ho jata hai: phone mein USB debugging ON karein, cable lagayein, Refresh dabaa kar phone select karein. Pairing nahi lagegi aur phone charge bhi hota rahega. Mic wali recording mein awaz phone ke mic se aati hai, phone paas rakhein.</div>
+  <div id="status">Select your phone, then choose an option. You can switch options while mirroring; the recording is saved first.</div>
+  <div class="hint">USB cable also works: turn on USB debugging on the phone, plug in the cable, press Refresh and select the phone. No pairing is needed and the phone keeps charging. In mic recordings the voice comes from the phone mic, so keep the phone nearby.</div>
   <div class="dev" id="devLink">Developed by <b>DreamsAppDev</b> &bull; dreamsappdev.com</div>
+
+  <!-- Guide overlay -->
+  <div class="overlay hidden" id="guideOverlay">
+    <div class="card guide-card">
+      <h2>PhoneMirror Pro Guide</h2>
+      <h3>First time: connect your phone</h3>
+      <p>On the phone, open Settings &gt; About phone and tap Build number 7 times to unlock Developer options. Then open Developer options and turn on <b>Wireless debugging</b>. Phone and computer must be on the same WiFi.</p>
+      <ul>
+        <li><b>Pair QR Code</b> - easiest. Scan the QR code from Wireless debugging &gt; Pair device with QR code.</li>
+        <li><b>Pair with Code</b> - type the pairing IP:port and 6-digit code shown on the phone.</li>
+        <li><b>Connect IP:port</b> - for a phone that is already paired. Type the IP:port from the main Wireless debugging screen.</li>
+        <li><b>USB cable</b> - turn on USB debugging, plug in the cable, press Refresh. No pairing needed.</li>
+        <li><b>Refresh</b> - reloads the list of connected phones.</li>
+      </ul>
+      <h3>Mirror</h3>
+      <ul>
+        <li><b>Battery Save</b> - smaller, lighter picture. Best for long sessions.</li>
+        <li><b>Normal</b> - full quality mirror with mouse and keyboard control.</li>
+        <li><b>Full Screen</b> - mirror fills the whole computer screen.</li>
+      </ul>
+      <h3>Record (YouTube / Shorts)</h3>
+      <ul>
+        <li><b>YouTube 16:9</b> - records a wide video for YouTube, phone screen stays off to save battery.</li>
+        <li><b>YouTube + Mic</b> - same, plus your voice from the phone mic. Keep the phone nearby.</li>
+        <li><b>Shorts 9:16</b> - records a vertical video for Shorts, Reels and TikTok.</li>
+        <li><b>Shorts + Mic</b> - vertical video with your voice from the phone mic.</li>
+        <li><b>Tutorial + Mic</b> - mirror stays visible on screen while recording with your voice. Best for tutorials.</li>
+        <li><b>Record Only</b> - records without opening any window.</li>
+      </ul>
+      <h3>More</h3>
+      <ul>
+        <li><b>Screenshot</b> - saves a phone screenshot to Desktop/PhoneMirror-Shots.</li>
+        <li><b>Phone Camera</b> - shows the phone camera on the computer, like a webcam view.</li>
+        <li><b>STOP</b> - stops mirroring or recording and saves the video safely.</li>
+        <li><b>Open Recordings / Open Screenshots</b> - opens the folders where your files are saved.</li>
+      </ul>
+      <h3>Good to know</h3>
+      <ul>
+        <li>Recordings are saved in Videos/PhoneMirror (Movies/PhoneMirror on Mac).</li>
+        <li>Secure Folder and PIN screens stay black in the mirror. This is Samsung security, not a bug.</li>
+        <li>If clicks do not work on some phones, turn on "USB debugging (Security settings)" in Developer options.</li>
+        <li>The pairing port and the connect port are different. Always copy each from its own screen.</li>
+      </ul>
+      <button id="guideCloseBtn" class="primary" style="width:100%;margin-top:14px">Close Guide</button>
+      <div class="dev">Developed by <b>DreamsAppDev</b> &bull; dreamsappdev.com</div>
+    </div>
+  </div>
 
   <!-- Setup overlay -->
   <div class="overlay" id="setupOverlay">
     <div class="card">
       <h2>Setting up PhoneMirror Pro</h2>
-      <p>Pehli dafa zaroori tools (scrcpy + adb) official GitHub se download ho rahe hain. Ye sirf aik dafa hoga, uske baad app khud khul jayegi.</p>
+      <p>The required tools (scrcpy + adb) are downloading from the official GitHub release. This happens only once; after that the app opens directly.</p>
       <div class="bar"><div id="setupBar"></div></div>
-      <p id="setupMsg">Download shuru ho raha hai...</p>
-      <button id="retryBtn" class="primary hidden" style="width:100%">Dobara Try Karein</button>
+      <p id="setupMsg">Starting download...</p>
+      <button id="retryBtn" class="primary hidden" style="width:100%">Try Again</button>
       <div class="dev">Developed by <b>DreamsAppDev</b> &bull; dreamsappdev.com</div>
     </div>
   </div>
@@ -101,9 +178,9 @@
   <!-- QR overlay -->
   <div class="overlay hidden" id="qrOverlay">
     <div class="card">
-      <h2>QR Code Se Pair Karein</h2>
+      <h2>Pair with QR Code</h2>
       <img id="qrImg" alt="Pairing QR code">
-      <p>Phone par: Developer options &gt; Wireless debugging &gt; <b>Pair device with QR code</b>. Phir ye QR scan karein. Phone aur computer aik hi WiFi par hon. Scan ke baad khud pair ho jayega.</p>
+      <p>On the phone: Developer options &gt; Wireless debugging &gt; <b>Pair device with QR code</b>, then scan this QR code. Phone and computer must be on the same WiFi. Pairing completes automatically after the scan.</p>
       <button id="qrCancelBtn" style="width:100%">Cancel</button>
     </div>
   </div>
@@ -131,7 +208,7 @@
     sel.innerHTML = '';
     if (!devices.length) {
       const o = document.createElement('option');
-      o.textContent = 'Koi phone connected nahi';
+      o.textContent = 'No phone connected';
       sel.appendChild(o);
     } else {
       devices.forEach((d) => {
@@ -162,6 +239,15 @@
     if (d.devices) fillPhones(d.devices); else refresh();
   });
 
+  $('guideBtn').onclick = () => $('guideOverlay').classList.remove('hidden');
+  $('guideCloseBtn').onclick = () => $('guideOverlay').classList.add('hidden');
+  function applyTheme(light) {
+    document.body.classList.toggle('light', light);
+    $('themeBtn').textContent = light ? 'Dark Mode' : 'Light Mode';
+    try { localStorage.setItem('pm-theme', light ? 'light' : 'dark'); } catch (e) {}
+  }
+  applyTheme((() => { try { return localStorage.getItem('pm-theme') === 'light'; } catch (e) { return false; } })());
+  $('themeBtn').onclick = () => applyTheme(!document.body.classList.contains('light'));
   $('retryBtn').onclick = () => { $('retryBtn').classList.add('hidden'); window.pm.retrySetup(); };
   $('refreshBtn').onclick = refresh;
   $('devLink').onclick = () => window.pm.openDeveloper();
@@ -206,24 +292,24 @@
     };
   }
 
-  $('pairBtn').onclick = () => showForm('Naya phone pair karein', [
-    { label: 'Pairing IP:port (Pair device with pairing code wali screen se)', placeholder: '192.168.1.5:46337' },
+  $('pairBtn').onclick = () => showForm('Pair a new phone', [
+    { label: 'Pairing IP:port (from the Pair device with pairing code screen)', placeholder: '192.168.1.5:46337' },
     { label: '6-digit pairing code', placeholder: '123456' },
-    { label: 'Connect IP:port (Wireless debugging ki main screen se)', placeholder: '192.168.1.5:36187' }
+    { label: 'Connect IP:port (from the main Wireless debugging screen)', placeholder: '192.168.1.5:36187' }
   ], async ([pairAddr, code, connectAddr]) => {
-    if (!pairAddr || !code) { status('Pairing IP:port aur code dono likhein.'); return; }
-    status('Pair ho raha hai...');
+    if (!pairAddr || !code) { status('Enter both the pairing IP:port and the code.'); return; }
+    status('Pairing...');
     const r = await window.pm.pairCode(pairAddr, code, connectAddr);
     status(r.msg);
     refresh();
   });
 
-  $('connectBtn').onclick = () => showForm('Phone connect karein', [
-    { label: 'Connect IP:port (Wireless debugging ki main screen se)', placeholder: '192.168.1.5:36187' }
+  $('connectBtn').onclick = () => showForm('Connect phone', [
+    { label: 'Connect IP:port (from the main Wireless debugging screen)', placeholder: '192.168.1.5:36187' }
   ], async ([addr]) => {
     if (!addr) return;
     const r = await window.pm.connect(addr);
-    status(r.ok ? 'Connect ho gaya. Phone list mein aa gaya hai, option dabayein.' : 'Connect nahi hua: ' + r.msg);
+    status(r.ok ? 'Connected. Your phone is in the list, choose an option.' : 'Could not connect: ' + r.msg);
     refresh();
   });
 </script>

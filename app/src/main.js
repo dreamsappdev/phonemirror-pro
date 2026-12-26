@@ -91,9 +91,9 @@ async function setupTools() {
   const { file, sha } = asset();
   const url = `https://github.com/Genymobile/scrcpy/releases/download/${SCRCPY_VERSION}/${file}`;
   const tmp = path.join(app.getPath('temp'), file);
-  send('setup', { stage: 'download', pct: 0, msg: 'Download shuru ho raha hai...' });
-  await download(url, tmp, (pct) => send('setup', { stage: 'download', pct, msg: `Download ho raha hai... ${pct}%` }));
-  send('setup', { stage: 'install', pct: 100, msg: 'Download ho gaya. Install ho raha hai...' });
+  send('setup', { stage: 'download', pct: 0, msg: 'Starting download...' });
+  await download(url, tmp, (pct) => send('setup', { stage: 'download', pct, msg: `Downloading... ${pct}%` }));
+  send('setup', { stage: 'install', pct: 100, msg: 'Download complete. Installing...' });
   if (sha) {
     const hash = crypto.createHash('sha256').update(fs.readFileSync(tmp)).digest('hex');
     if (hash !== sha) throw new Error('File ki jaanch fail ho gayi.');
@@ -101,13 +101,13 @@ async function setupTools() {
   fs.mkdirSync(toolsRoot(), { recursive: true });
   const tarArgs = isWin ? ['-xf', tmp, '-C', toolsRoot()] : ['xzf', tmp, '-C', toolsRoot(), '--strip-components=1'];
   const r = await runFile(isWin ? 'tar.exe' : '/usr/bin/tar', tarArgs);
-  if (!r.ok) throw new Error('Install fail ho gaya. ' + r.out.trim());
+  if (!r.ok) throw new Error('Install failed. ' + r.out.trim());
   if (isMac) {
     for (const t of [scrcpyPath(), adbPath()]) if (t) fs.chmodSync(t, 0o755);
     await runFile('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', toolsRoot()]);
   }
-  if (!toolsReady()) throw new Error('Tools install nahi hue.');
-  send('setup', { stage: 'done', pct: 100, msg: 'Setup ho gaya!' });
+  if (!toolsReady()) throw new Error('Tools could not be installed.');
+  send('setup', { stage: 'done', pct: 100, msg: 'Setup complete!' });
 }
 
 async function refreshDevices() {
@@ -177,22 +177,22 @@ function stopProc() {
 }
 
 async function startAction(action, serial) {
-  if (!serial) return { ok: false, msg: 'Pehle phone connect karein, phir Refresh dabayein.' };
+  if (!serial) return { ok: false, msg: 'Connect a phone first, then press Refresh.' };
   await stopProc();
   let extra = [];
   let msg = '';
   lastRecording = null;
   switch (action) {
-    case 'battery': extra = ['--turn-screen-off']; msg = 'Battery Save mirror chal raha hai. Phone screen band, computer par control.'; break;
-    case 'normal': extra = []; msg = 'Normal mirror chal raha hai.'; break;
-    case 'full': extra = ['--turn-screen-off', '--fullscreen']; msg = 'Full screen mirror.'; break;
-    case 'yt': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), ...recArgs('youtube')]; msg = 'YouTube 16:9 recording chal rahi hai. Band: STOP dabayein.'; break;
-    case 'ytMic': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), '--audio-source=mic', ...recArgs('youtube-mic')]; msg = 'YouTube recording, phone ke mic ki awaz ke saath. Phone paas rakhein.'; break;
-    case 'shorts': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), ...recArgs('shorts')]; msg = 'Shorts/Reels 9:16 recording chal rahi hai.'; break;
-    case 'shortsMic': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), '--audio-source=mic', ...recArgs('shorts-mic')]; msg = 'Shorts recording, phone ke mic ki awaz ke saath. Phone paas rakhein.'; break;
-    case 'tutorial': extra = ['--show-touches', '--audio-source=mic', ...recArgs('tutorial')]; msg = 'Tutorial recording: tap ke nishan nazar aayenge, awaz phone ke mic se.'; break;
-    case 'recordOnly': extra = ['--turn-screen-off', '--no-window', ...recArgs('record')]; msg = 'Sirf recording ho rahi hai, window nahi khulegi. Band: STOP.'; break;
-    case 'camera': extra = ['--video-source=camera', '--camera-facing=back']; msg = 'Phone ka back camera computer par hai.'; break;
+    case 'battery': extra = ['--turn-screen-off']; msg = 'Battery Save mirror is running. Phone screen is off, control it from the computer.'; break;
+    case 'normal': extra = []; msg = 'Normal mirror is running.'; break;
+    case 'full': extra = ['--turn-screen-off', '--fullscreen']; msg = 'Full screen mirror is running.'; break;
+    case 'yt': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), ...recArgs('youtube')]; msg = 'YouTube 16:9 recording is running. Press STOP to finish.'; break;
+    case 'ytMic': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), '--audio-source=mic', ...recArgs('youtube-mic')]; msg = 'YouTube recording with voice from the phone mic. Keep the phone nearby.'; break;
+    case 'shorts': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), ...recArgs('shorts')]; msg = 'Shorts/Reels 9:16 recording is running.'; break;
+    case 'shortsMic': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), '--audio-source=mic', ...recArgs('shorts-mic')]; msg = 'Shorts recording with voice from the phone mic. Keep the phone nearby.'; break;
+    case 'tutorial': extra = ['--show-touches', '--audio-source=mic', ...recArgs('tutorial')]; msg = 'Tutorial recording: taps are visible, voice comes from the phone mic.'; break;
+    case 'recordOnly': extra = ['--turn-screen-off', '--no-window', ...recArgs('record')]; msg = 'Recording only, no window will open. Press STOP to finish.'; break;
+    case 'camera': extra = ['--video-source=camera', '--camera-facing=back']; msg = 'Phone back camera is showing on the computer.'; break;
     default: return { ok: false, msg: 'Unknown option.' };
   }
   const p = spawn(scrcpyPath(), ['-s', serial, '--stay-awake', ...extra], { windowsHide: false });
@@ -200,10 +200,10 @@ async function startAction(action, serial) {
   p.on('exit', (code) => {
     if (proc === p) {
       proc = null;
-      if (code && code !== 0) send('status', 'Mirror band ho gaya ya error aaya. Phone unlock aur Wireless debugging ON check kar ke Refresh dabayein.');
+      if (code && code !== 0) send('status', 'Mirroring stopped or an error occurred. Unlock the phone, check Wireless debugging is ON, then press Refresh.');
     }
   });
-  p.on('error', () => send('status', 'scrcpy nahi chala. App band karke dobara kholein.'));
+  p.on('error', () => send('status', 'scrcpy could not start. Close the app and open it again.'));
   return { ok: true, msg };
 }
 
@@ -220,7 +220,7 @@ function createWindow() {
       send('setup', { stage: 'done', pct: 100, msg: '' });
     } else {
       try { await setupTools(); }
-      catch (e) { send('setup', { stage: 'error', pct: 0, msg: e.message + ' Internet check karke dobara try karein.' }); }
+      catch (e) { send('setup', { stage: 'error', pct: 0, msg: e.message + ' Check your internet and try again.' }); }
     }
   });
 }
@@ -230,7 +230,7 @@ app.on('window-all-closed', async () => { await stopProc(); app.quit(); });
 
 ipcMain.handle('retry-setup', async () => {
   try { await setupTools(); return { ok: true }; }
-  catch (e) { send('setup', { stage: 'error', pct: 0, msg: e.message + ' Internet check karke dobara try karein.' }); return { ok: false }; }
+  catch (e) { send('setup', { stage: 'error', pct: 0, msg: e.message + ' Check your internet and try again.' }); return { ok: false }; }
 });
 ipcMain.handle('refresh', () => refreshDevices());
 ipcMain.handle('action', (e, action, serial) => startAction(action, serial));
@@ -241,13 +241,13 @@ ipcMain.handle('stop', async () => {
   if (was) {
     let size = 0;
     try { size = fs.statSync(was).size; } catch {}
-    if (size > 0) return { msg: `Recording save ho gayi: ${path.basename(was)} (${(size / 1048576).toFixed(1)} MB). Recordings Kholain dabayein.` };
-    return { msg: 'Recording file khaali hai, kuch record nahi hua. Phone unlock kar ke dobara try karein.' };
+    if (size > 0) return { msg: `Recording saved: ${path.basename(was)} (${(size / 1048576).toFixed(1)} MB). Press Open Recordings.` };
+    return { msg: 'The recording file is empty, nothing was recorded. Unlock the phone and try again.' };
   }
-  return { msg: 'Band kar diya.' };
+  return { msg: 'Stopped.' };
 });
 ipcMain.handle('screenshot', async (e, serial) => {
-  if (!serial) return { msg: 'Pehle phone connect karein.' };
+  if (!serial) return { msg: 'Connect a phone first.' };
   fs.mkdirSync(shotDir(), { recursive: true });
   const file = path.join(shotDir(), `shot-${stamp()}.png`);
   const data = await new Promise((resolve) => {
@@ -257,9 +257,9 @@ ipcMain.handle('screenshot', async (e, serial) => {
     p.on('close', () => resolve(Buffer.concat(chunks)));
     p.on('error', () => resolve(Buffer.alloc(0)));
   });
-  if (!data.length) return { msg: 'Screenshot nahi hua. Phone unlock kar ke dobara try karein.' };
+  if (!data.length) return { msg: 'Screenshot failed. Unlock the phone and try again.' };
   fs.writeFileSync(file, data);
-  return { msg: 'Screenshot save ho gaya: Desktop/PhoneMirror-Shots' };
+  return { msg: 'Screenshot saved to Desktop/PhoneMirror-Shots' };
 });
 ipcMain.handle('open-folder', (e, which) => {
   const dir = which === 'rec' ? recDir() : shotDir();
@@ -273,10 +273,10 @@ ipcMain.handle('connect', async (e, addr) => {
 });
 ipcMain.handle('pair-code', async (e, pairAddr, code, connectAddr) => {
   const r = await runFile(adbPath(), ['pair', pairAddr, code]);
-  if (!r.out.includes('Successfully paired')) return { ok: false, msg: 'Pair nahi hua: ' + r.out.trim() };
-  if (!connectAddr) return { ok: true, pairedOnly: true, msg: 'Pair ho gaya. Ab Connect IP:port dabaa kar connect wala IP:port likhein.' };
+  if (!r.out.includes('Successfully paired')) return { ok: false, msg: 'Pairing failed: ' + r.out.trim() };
+  if (!connectAddr) return { ok: true, pairedOnly: true, msg: 'Paired. Now press Connect IP:port and enter the connect IP:port.' };
   const c = await runFile(adbPath(), ['connect', connectAddr]);
-  return { ok: c.out.includes('connected'), msg: c.out.includes('connected') ? 'Pair aur connect ho gaya.' : 'Pair ho gaya, connect nahi hua: ' + c.out.trim() };
+  return { ok: c.out.includes('connected'), msg: c.out.includes('connected') ? 'Paired and connected.' : 'Paired, but could not connect: ' + c.out.trim() };
 });
 ipcMain.handle('pair-qr-start', async () => {
   const svc = 'adb-' + crypto.randomBytes(5).toString('hex');
@@ -290,7 +290,7 @@ ipcMain.handle('pair-qr-start', async () => {
     tries += 1;
     if (tries > 45) {
       clearInterval(qrTimer);
-      send('qr', { stage: 'error', msg: 'QR se phone nahi mila. Dono aik hi WiFi par hon aur QR scan ho gaya ho. Pair Code Se wala tareeqa try karein.' });
+      send('qr', { stage: 'error', msg: 'Phone not found by QR. Make sure both are on the same WiFi and the QR code was scanned. Or try Pair with Code.' });
       return;
     }
     const { out } = await runFile(adbPath(), ['mdns', 'services']);
@@ -308,7 +308,7 @@ ipcMain.handle('pair-qr-start', async () => {
       const r = await runFile(adbPath(), ['pair', addr, pass]);
       if (r.out.includes('Successfully paired')) {
         clearInterval(qrTimer);
-        // Khud connect try karein
+        // Try to connect automatically
         const m = await runFile(adbPath(), ['mdns', 'services']);
         for (const line of m.out.split(/\r?\n/)) {
           if (line.includes('adb-tls-connect')) {
@@ -317,7 +317,7 @@ ipcMain.handle('pair-qr-start', async () => {
           }
         }
         const devices = await refreshDevices();
-        send('qr', { stage: 'done', devices, msg: devices.length ? 'QR se pair aur connect ho gaya.' : 'QR se pair ho gaya. Ab Connect IP:port se main screen wala IP:port likhein.' });
+        send('qr', { stage: 'done', devices, msg: devices.length ? 'Paired and connected by QR.' : 'Paired by QR. Now use Connect IP:port with the IP:port from the main screen.' });
         return;
       }
     }
