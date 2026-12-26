@@ -95,3 +95,8 @@ time and are not bundled in this repo.
 
 Developed by **DreamsAppDev** - websites, apps and tools:
 [dreamsappdev.com](https://dreamsappdev.com)
+
+PhoneMirror Pro is an independent project by DreamsAppDev. It is not
+affiliated with or endorsed by scrcpy, Genymobile or Google. Official
+scrcpy: https://github.com/Genymobile/scrcpy. Android is a trademark of
+Google LLC.
