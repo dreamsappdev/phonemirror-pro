@@ -120,8 +120,15 @@
   <div class="overlay hidden" id="guideOverlay">
     <div class="card guide-card">
       <h2>PhoneMirror Pro Guide</h2>
-      <h3>First time: connect your phone</h3>
-      <p>On the phone, open Settings &gt; About phone and tap Build number 7 times to unlock Developer options. Then open Developer options and turn on <b>Wireless debugging</b>. Phone and computer must be on the same WiFi.</p>
+      <h3>Step 1: Turn on Developer options</h3>
+      <ol>
+        <li>Open <b>Settings &gt; About phone</b> (Samsung: Settings &gt; About phone &gt; Software information).</li>
+        <li>Tap <b>Build number</b> 7 times quickly. Enter your PIN if asked. You will see "Developer mode has been turned on".</li>
+        <li>Go back to Settings and open <b>Developer options</b> (usually near the bottom, or search "Developer" in Settings search).</li>
+        <li>Turn on <b>Wireless debugging</b> for WiFi use, and <b>USB debugging</b> for cable use.</li>
+        <li>Phone and computer must be on the same WiFi network.</li>
+      </ol>
+      <h3>Step 2: Connect your phone</h3>
       <ul>
         <li><b>Pair QR Code</b> - easiest. Scan the QR code from Wireless debugging &gt; Pair device with QR code.</li>
         <li><b>Pair with Code</b> - type the pairing IP:port and 6-digit code shown on the phone.</li>
@@ -148,9 +155,21 @@
       <ul>
         <li><b>Screenshot</b> - saves a phone screenshot to Desktop/PhoneMirror-Shots.</li>
         <li><b>Phone Camera</b> - shows the phone camera on the computer, like a webcam view.</li>
-        <li><b>STOP</b> - stops mirroring or recording and saves the video safely.</li>
+        <li><b>STOP</b> - stops mirroring or recording for the selected phone and saves the video safely.</li>
         <li><b>Open Recordings / Open Screenshots</b> - opens the folders where your files are saved.</li>
       </ul>
+      <h3>Multiple phones at the same time</h3>
+      <p>Yes, you can mirror several phones together in this one app. No need to run the tool again.</p>
+      <ol>
+        <li>Pair or connect every phone first (QR code, code, IP:port, or USB cable for each phone).</li>
+        <li>Press <b>Refresh</b>. All connected phones appear in the Phone list.</li>
+        <li>Select Phone 1 in the list and press <b>Normal</b>. Its screen opens in a window.</li>
+        <li>Select Phone 2 in the list and press <b>Normal</b> again. A second window opens. The first phone keeps running.</li>
+        <li>Repeat for Phone 3, Phone 4 and so on. Drag the windows side by side to see all screens together.</li>
+        <li>Each phone can do a different job: one mirroring, one recording a Short, one showing its camera.</li>
+        <li>To stop one phone, select that phone in the list and press <b>STOP</b>. The other phones keep running. Closing a mirror window also stops only that phone.</li>
+      </ol>
+      <p>Tip: every extra phone uses more WiFi and computer power. For many phones, USB cables or Battery Save mode keep things smooth.</p>
       <h3>Good to know</h3>
       <ul>
         <li>Recordings are saved in Videos/PhoneMirror (Movies/PhoneMirror on Mac).</li>
@@ -257,7 +276,7 @@
       status(r.msg);
     };
   });
-  $('stopBtn').onclick = async () => status((await window.pm.stop()).msg);
+  $('stopBtn').onclick = async () => status((await window.pm.stop(serial())).msg);
   $('shotBtn').onclick = async () => status((await window.pm.screenshot(serial())).msg);
   $('recBtn').onclick = () => window.pm.openFolder('rec');
   $('shotsBtn').onclick = () => window.pm.openFolder('shots');

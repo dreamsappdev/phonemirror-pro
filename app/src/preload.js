@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld('pm', {
   retrySetup: () => ipcRenderer.invoke('retry-setup'),
   refresh: () => ipcRenderer.invoke('refresh'),
   action: (a, s) => ipcRenderer.invoke('action', a, s),
-  stop: () => ipcRenderer.invoke('stop'),
+  stop: (s) => ipcRenderer.invoke('stop', s),
   screenshot: (s) => ipcRenderer.invoke('screenshot', s),
   openFolder: (w) => ipcRenderer.invoke('open-folder', w),
   openDeveloper: () => ipcRenderer.invoke('open-developer'),

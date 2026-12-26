@@ -14,8 +14,7 @@ const isMac = process.platform === 'darwin';
 const SCRCPY_VERSION = 'v5.1';
 
 let win = null;
-let proc = null;
-let lastRecording = null;
+const procs = new Map(); // serial -> { p, recording } : one mirror/recording per phone, many phones at once
 let qrTimer = null;
 
 function toolsRoot() {
@@ -153,18 +152,19 @@ async function cropArgs(ratio, serial) {
   return [`--crop=${cw}:${ch}:${Math.floor((w - cw) / 2)}:${Math.floor((h - ch) / 2)}`];
 }
 
-function recArgs(name) {
+function recArgs(name, serial) {
   fs.mkdirSync(recDir(), { recursive: true });
-  const file = path.join(recDir(), `${name}-${stamp()}.mp4`);
-  lastRecording = file;
-  return ['--max-size=1920', '--video-bit-rate=16M', '--max-fps=60', `--record=${file}`];
+  const safe = String(serial || '').replace(/[^a-zA-Z0-9]+/g, '-').slice(-12);
+  const file = path.join(recDir(), `${name}-${safe}-${stamp()}.mp4`);
+  return { args: ['--max-size=1920', '--video-bit-rate=16M', '--max-fps=60', `--record=${file}`], file };
 }
 
-function stopProc() {
+function stopProc(serial) {
   return new Promise((resolve) => {
-    if (!proc || proc.killed) { proc = null; resolve(); return; }
-    const p = proc;
-    proc = null;
+    const entry = procs.get(serial);
+    if (!entry || entry.p.killed) { procs.delete(serial); resolve(); return; }
+    const p = entry.p;
+    procs.delete(serial);
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
     p.once('exit', finish);
@@ -178,28 +178,29 @@ function stopProc() {
 
 async function startAction(action, serial) {
   if (!serial) return { ok: false, msg: 'Connect a phone first, then press Refresh.' };
-  await stopProc();
+  await stopProc(serial);
   let extra = [];
   let msg = '';
-  lastRecording = null;
+  let recording = null;
+  const rec = (name) => { const r = recArgs(name, serial); recording = r.file; return r.args; };
   switch (action) {
     case 'battery': extra = ['--turn-screen-off']; msg = 'Battery Save mirror is running. Phone screen is off, control it from the computer.'; break;
     case 'normal': extra = []; msg = 'Normal mirror is running.'; break;
     case 'full': extra = ['--turn-screen-off', '--fullscreen']; msg = 'Full screen mirror is running.'; break;
-    case 'yt': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), ...recArgs('youtube')]; msg = 'YouTube 16:9 recording is running. Press STOP to finish.'; break;
-    case 'ytMic': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), '--audio-source=mic', ...recArgs('youtube-mic')]; msg = 'YouTube recording with voice from the phone mic. Keep the phone nearby.'; break;
-    case 'shorts': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), ...recArgs('shorts')]; msg = 'Shorts/Reels 9:16 recording is running.'; break;
-    case 'shortsMic': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), '--audio-source=mic', ...recArgs('shorts-mic')]; msg = 'Shorts recording with voice from the phone mic. Keep the phone nearby.'; break;
-    case 'tutorial': extra = ['--show-touches', '--audio-source=mic', ...recArgs('tutorial')]; msg = 'Tutorial recording: taps are visible, voice comes from the phone mic.'; break;
-    case 'recordOnly': extra = ['--turn-screen-off', '--no-window', ...recArgs('record')]; msg = 'Recording only, no window will open. Press STOP to finish.'; break;
+    case 'yt': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), ...rec('youtube')]; msg = 'YouTube 16:9 recording is running. Press STOP to finish.'; break;
+    case 'ytMic': extra = ['--turn-screen-off', ...(await cropArgs('16:9', serial)), '--audio-source=mic', ...rec('youtube-mic')]; msg = 'YouTube recording with voice from the phone mic. Keep the phone nearby.'; break;
+    case 'shorts': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), ...rec('shorts')]; msg = 'Shorts/Reels 9:16 recording is running.'; break;
+    case 'shortsMic': extra = ['--turn-screen-off', ...(await cropArgs('9:16', serial)), '--audio-source=mic', ...rec('shorts-mic')]; msg = 'Shorts recording with voice from the phone mic. Keep the phone nearby.'; break;
+    case 'tutorial': extra = ['--show-touches', '--audio-source=mic', ...rec('tutorial')]; msg = 'Tutorial recording: taps are visible, voice comes from the phone mic.'; break;
+    case 'recordOnly': extra = ['--turn-screen-off', '--no-window', ...rec('record')]; msg = 'Recording only, no window will open. Press STOP to finish.'; break;
     case 'camera': extra = ['--video-source=camera', '--camera-facing=back']; msg = 'Phone back camera is showing on the computer.'; break;
     default: return { ok: false, msg: 'Unknown option.' };
   }
-  const p = spawn(scrcpyPath(), ['-s', serial, '--stay-awake', ...extra], { windowsHide: false });
-  proc = p;
+  const p = spawn(scrcpyPath(), ['-s', serial, '--stay-awake', `--window-title=PhoneMirror Pro - ${serial}`, ...extra], { windowsHide: false });
+  procs.set(serial, { p, recording });
   p.on('exit', (code) => {
-    if (proc === p) {
-      proc = null;
+    if (procs.get(serial) && procs.get(serial).p === p) {
+      procs.delete(serial);
       if (code && code !== 0) send('status', 'Mirroring stopped or an error occurred. Unlock the phone, check Wireless debugging is ON, then press Refresh.');
     }
   });
@@ -226,7 +227,7 @@ function createWindow() {
 }
 
 app.whenReady().then(createWindow);
-app.on('window-all-closed', async () => { await stopProc(); app.quit(); });
+app.on('window-all-closed', async () => { await Promise.all([...procs.keys()].map((s) => stopProc(s))); app.quit(); });
 
 ipcMain.handle('retry-setup', async () => {
   try { await setupTools(); return { ok: true }; }
@@ -234,10 +235,11 @@ ipcMain.handle('retry-setup', async () => {
 });
 ipcMain.handle('refresh', () => refreshDevices());
 ipcMain.handle('action', (e, action, serial) => startAction(action, serial));
-ipcMain.handle('stop', async () => {
-  const was = lastRecording;
-  await stopProc();
-  lastRecording = null;
+ipcMain.handle('stop', async (e, serial) => {
+  const entry = serial ? procs.get(serial) : null;
+  const was = entry ? entry.recording : null;
+  if (serial) await stopProc(serial);
+  else await Promise.all([...procs.keys()].map((s) => stopProc(s)));
   if (was) {
     let size = 0;
     try { size = fs.statSync(was).size; } catch {}
