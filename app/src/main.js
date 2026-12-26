@@ -44,7 +44,8 @@ function shotDir() { return path.join(os.homedir(), 'Desktop', 'PhoneMirror-Shot
 
 function asset() {
   if (isWin) {
-    if (process.arch === 'arm64') return { file: `scrcpy-winarm64-${SCRCPY_VERSION}.zip`, sha: null };
+    if (process.arch === 'arm64') return { file: `scrcpy-winarm64-${SCRCPY_VERSION}.zip`, sha: 'd8ef91552640f896fd79a8d09e0ed7b8dac7fc43263e26e4203b680c7a287ddc' };
+    if (process.arch === 'ia32') return { file: `scrcpy-win32-${SCRCPY_VERSION}.zip`, sha: 'cc2a110e7caa93f32aa2c9a0cc2d5e8158fabfb07e30e38a276f04839986b641' };
     return { file: `scrcpy-win64-${SCRCPY_VERSION}.zip`, sha: 'c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4' };
   }
   if (process.arch === 'arm64') return { file: `scrcpy-macos-aarch64-${SCRCPY_VERSION}.tar.gz`, sha: '7b7a3323ab4936bcfee60b4312c58406a8367339f528f5d3a0b871798a8eaa26' };

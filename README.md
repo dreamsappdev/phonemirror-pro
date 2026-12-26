@@ -21,6 +21,12 @@ window, switch between mirror and recording without reopening the tool.
 
 Mic recordings use the phone microphone, so keep the phone nearby.
 
+## System requirements
+
+- **Windows:** Windows 10 or 11. Use the x64 download for most PCs, ia32 for very old 32-bit PCs, arm64 for ARM laptops. Windows 7 and 8 are not supported.
+- **Mac:** macOS 11 (Big Sur) or newer, Intel and Apple Silicon both supported by one universal app.
+- **Phone:** Android 11 or newer for Wireless debugging; older Android works with a USB cable.
+
 ## Requirements
 
 - Windows 10/11 (64-bit) or Mac (Apple Silicon or Intel)
