@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhoneMirror Pro by DreamsAppDev</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { margin: 0; padding: 18px; background: #0f172a; color: #e2e8f0; }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { color: #94a3b8; font-size: 12px; margin-bottom: 14px; }
+  .label { font-weight: 700; font-size: 13px; margin: 14px 0 7px; color: #cbd5e1; }
+  .row { display: flex; gap: 8px; }
+  .row > button, .row > select { flex: 1; }
+  button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 9px;
+           padding: 10px 6px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #273549; border-color: #0ea5e9; }
+  button.primary { background: #0369a1; border-color: #0284c7; color: #fff; font-weight: 700; }
+  button.stop { color: #f87171; font-weight: 800; }
+  select, input { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 9px;
+                  padding: 9px; font-size: 13px; width: 100%; }
+  #status { background: #111c33; border: 1px solid #1e293b; border-radius: 9px; padding: 11px;
+            font-size: 13px; color: #a5b4fc; min-height: 58px; margin-top: 14px; line-height: 1.45; }
+  .hint { font-size: 11px; color: #64748b; margin-top: 9px; line-height: 1.5; }
+  .dev { text-align: center; margin-top: 12px; font-size: 12px; color: #94a3b8; cursor: pointer; }
+  .dev b { color: #38bdf8; }
+  .overlay { position: fixed; inset: 0; background: rgba(2,6,23,.94); display: flex;
+             align-items: center; justify-content: center; z-index: 10; }
+  .card { background: #111c33; border: 1px solid #1e293b; border-radius: 14px; padding: 26px;
+          width: 430px; max-width: 92vw; text-align: center; }
+  .card h2 { margin: 0 0 8px; font-size: 18px; }
+  .card p { color: #94a3b8; font-size: 13px; line-height: 1.55; }
+  .bar { height: 14px; background: #1e293b; border-radius: 99px; overflow: hidden; margin: 16px 0 9px; }
+  .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg,#0284c7,#22c55e); transition: width .3s; }
+  .field { text-align: left; margin: 10px 0; }
+  .field label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 5px; }
+  .hidden { display: none !important; }
+  #qrImg { width: 280px; height: 280px; background: #fff; border-radius: 10px; padding: 8px; }
+</style>
+</head>
+<body>
+  <h1>PhoneMirror Pro</h1>
+  <div class="sub">Android phone ko computer par mirror aur control karein, WiFi se.</div>
+
+  <div class="label">Phone:</div>
+  <div class="row">
+    <select id="phones" style="flex:3"></select>
+    <button id="refreshBtn">Refresh</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="qrBtn" class="primary">Pair QR Code</button>
+    <button id="pairBtn">Pair Code Se</button>
+    <button id="connectBtn">Connect IP:port</button>
+  </div>
+
+  <div class="label">Mirror:</div>
+  <div class="row">
+    <button data-action="battery">Battery Save</button>
+    <button data-action="normal">Normal</button>
+    <button data-action="full">Full Screen</button>
+  </div>
+
+  <div class="label">Record (YouTube / Shorts):</div>
+  <div class="row">
+    <button data-action="yt">YouTube 16:9</button>
+    <button data-action="ytMic">YouTube + Mic</button>
+    <button data-action="shorts">Shorts 9:16</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button data-action="shortsMic">Shorts + Mic</button>
+    <button data-action="tutorial">Tutorial + Mic</button>
+    <button data-action="recordOnly">Sirf Record</button>
+  </div>
+
+  <div class="label">Aur:</div>
+  <div class="row">
+    <button id="shotBtn">Screenshot</button>
+    <button data-action="camera">Phone Camera</button>
+    <button id="stopBtn" class="stop">STOP</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="recBtn">Recordings Kholain</button>
+    <button id="shotsBtn">Screenshots Kholain</button>
+  </div>
+
+  <div id="status">Phone select karein, phir option dabayein. Mirror chalte hue bhi option badal sakte hain.</div>
+  <div class="hint">USB cable se bhi ho jata hai: phone mein USB debugging ON karein, cable lagayein, Refresh dabaa kar phone select karein. Pairing nahi lagegi aur phone charge bhi hota rahega. Mic wali recording mein awaz phone ke mic se aati hai, phone paas rakhein.</div>
+  <div class="dev" id="devLink">Developed by <b>DreamsAppDev</b> &bull; dreamsappdev.com</div>
+
+  <!-- Setup overlay -->
+  <div class="overlay" id="setupOverlay">
+    <div class="card">
+      <h2>Setting up PhoneMirror Pro</h2>
+      <p>Pehli dafa zaroori tools (scrcpy + adb) official GitHub se download ho rahe hain. Ye sirf aik dafa hoga, uske baad app khud khul jayegi.</p>
+      <div class="bar"><div id="setupBar"></div></div>
+      <p id="setupMsg">Download shuru ho raha hai...</p>
+      <button id="retryBtn" class="primary hidden" style="width:100%">Dobara Try Karein</button>
+      <div class="dev">Developed by <b>DreamsAppDev</b> &bull; dreamsappdev.com</div>
+    </div>
+  </div>
+
+  <!-- QR overlay -->
+  <div class="overlay hidden" id="qrOverlay">
+    <div class="card">
+      <h2>QR Code Se Pair Karein</h2>
+      <img id="qrImg" alt="Pairing QR code">
+      <p>Phone par: Developer options &gt; Wireless debugging &gt; <b>Pair device with QR code</b>. Phir ye QR scan karein. Phone aur computer aik hi WiFi par hon. Scan ke baad khud pair ho jayega.</p>
+      <button id="qrCancelBtn" style="width:100%">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Form overlay -->
+  <div class="overlay hidden" id="formOverlay">
+    <div class="card">
+      <h2 id="formTitle"></h2>
+      <div id="formFields"></div>
+      <div class="row" style="margin-top:14px">
+        <button id="formOk" class="primary">OK</button>
+        <button id="formCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const status = (msg) => { $('status').textContent = msg; };
+  let devices = [];
+
+  function fillPhones(list) {
+    devices = list || [];
+    const sel = $('phones');
+    sel.innerHTML = '';
+    if (!devices.length) {
+      const o = document.createElement('option');
+      o.textContent = 'Koi phone connected nahi';
+      sel.appendChild(o);
+    } else {
+      devices.forEach((d) => {
+        const o = document.createElement('option');
+        o.textContent = d.label; o.value = d.serial;
+        sel.appendChild(o);
+      });
+    }
+  }
+  const serial = () => (devices.length ? $('phones').value : null);
+  async function refresh() { fillPhones(await window.pm.refresh()); }
+
+  window.pm.onSetup((d) => {
+    if (d.stage === 'done') {
+      $('setupOverlay').classList.add('hidden');
+      refresh();
+    } else {
+      $('setupOverlay').classList.remove('hidden');
+      $('setupBar').style.width = (d.pct || 0) + '%';
+      $('setupMsg').textContent = d.msg;
+      $('retryBtn').classList.toggle('hidden', d.stage !== 'error');
+    }
+  });
+  window.pm.onStatus((msg) => status(msg));
+  window.pm.onQR((d) => {
+    $('qrOverlay').classList.add('hidden');
+    status(d.msg);
+    if (d.devices) fillPhones(d.devices); else refresh();
+  });
+
+  $('retryBtn').onclick = () => { $('retryBtn').classList.add('hidden'); window.pm.retrySetup(); };
+  $('refreshBtn').onclick = refresh;
+  $('devLink').onclick = () => window.pm.openDeveloper();
+  document.querySelectorAll('[data-action]').forEach((b) => {
+    b.onclick = async () => {
+      const r = await window.pm.action(b.dataset.action, serial());
+      status(r.msg);
+    };
+  });
+  $('stopBtn').onclick = async () => status((await window.pm.stop()).msg);
+  $('shotBtn').onclick = async () => status((await window.pm.screenshot(serial())).msg);
+  $('recBtn').onclick = () => window.pm.openFolder('rec');
+  $('shotsBtn').onclick = () => window.pm.openFolder('shots');
+
+  $('qrBtn').onclick = async () => {
+    const r = await window.pm.pairQRStart();
+    $('qrImg').src = r.dataUrl;
+    $('qrOverlay').classList.remove('hidden');
+  };
+  $('qrCancelBtn').onclick = () => { window.pm.pairQRCancel(); $('qrOverlay').classList.add('hidden'); };
+
+  function showForm(title, fields, onOk) {
+    $('formTitle').textContent = title;
+    const box = $('formFields');
+    box.innerHTML = '';
+    const inputs = fields.map((f) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'field';
+      const lab = document.createElement('label');
+      lab.textContent = f.label;
+      const inp = document.createElement('input');
+      inp.placeholder = f.placeholder || '';
+      wrap.appendChild(lab); wrap.appendChild(inp);
+      box.appendChild(wrap);
+      return inp;
+    });
+    $('formOverlay').classList.remove('hidden');
+    $('formCancel').onclick = () => $('formOverlay').classList.add('hidden');
+    $('formOk').onclick = async () => {
+      $('formOverlay').classList.add('hidden');
+      await onOk(inputs.map((i) => i.value.trim()));
+    };
+  }
+
+  $('pairBtn').onclick = () => showForm('Naya phone pair karein', [
+    { label: 'Pairing IP:port (Pair device with pairing code wali screen se)', placeholder: '192.168.1.5:46337' },
+    { label: '6-digit pairing code', placeholder: '123456' },
+    { label: 'Connect IP:port (Wireless debugging ki main screen se)', placeholder: '192.168.1.5:36187' }
+  ], async ([pairAddr, code, connectAddr]) => {
+    if (!pairAddr || !code) { status('Pairing IP:port aur code dono likhein.'); return; }
+    status('Pair ho raha hai...');
+    const r = await window.pm.pairCode(pairAddr, code, connectAddr);
+    status(r.msg);
+    refresh();
+  });
+
+  $('connectBtn').onclick = () => showForm('Phone connect karein', [
+    { label: 'Connect IP:port (Wireless debugging ki main screen se)', placeholder: '192.168.1.5:36187' }
+  ], async ([addr]) => {
+    if (!addr) return;
+    const r = await window.pm.connect(addr);
+    status(r.ok ? 'Connect ho gaya. Phone list mein aa gaya hai, option dabayein.' : 'Connect nahi hua: ' + r.msg);
+    refresh();
+  });
+</script>
+</body>
+</html>
