@@ -64,7 +64,6 @@ npm run dist:win   # Windows portable exe
 npm run dist:mac   # Mac app zip
 ```
 
-The older Mac-only Swift version is kept in `PhoneMirror/`.
 
 ## Pair your phone
 
